@@ -3,5 +3,6 @@
 Jogo em desenvolvimento.
 
 ## Como rodar
+
 npm install
-npm run devs
+npm run dev

@@ -1,280 +1,365 @@
-/* ===== IMPORTAÇÃO DE FONTE ===== */
-/* Fonte personalizada usada no menu para dar estilo retrô/noir */
+/* =================== */
+/* FONTE PERSONALIZADA */
+/* =================== */
 @font-face {
-  font-family: 'SpecialElite';
-  src: url('/Fontes/SpecialElite-Regular.ttf') format('truetype');
+	font-family: 'SpecialElite';
+	src: url('/fontes/SpecialElite-Regular.ttf') format('truetype');
 }
 
-/* ===== CONFIGURAÇÃO GLOBAL ===== */
-/* Remove margens padrão e define fundo preto geral */
+/* =================== */
+/* CONFIGURAÇÃO GLOBAL */
+/* =================== */
 body {
-  margin: 0;
-  padding: 0;
-  background-color: black;
+	margin: 0;
+	padding: 0;
+	background-color: black;
 }
 
-/* ===== CONTAINER PRINCIPAL ===== */
-/* Responsável por centralizar todo o conteúdo e aplicar o fundo */
+/* =========================================== */
+/* MENU PRINCIPAL (Valores EXATOS das suas fotos) */
+/* =========================================== */
 .menu-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 100vh;
+
+	position: relative;
+
+	/* A imagem de fundo do José */
+	background-image: url('/images/José.jpeg');
+	background-size: cover;
+	background-position: center 20%;
+	background-repeat: no-repeat;
+	font-family: 'SpecialElite', monospace;
+}
+
+/* Camada escura (Overlay) do Menu */
+.menu-container::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.6);
+	z-index: 0;
+}
+
+/* Garante que o conteúdo fique acima do overlay */
+.menu-container > * {
+	position: relative;
+	z-index: 1;
+}
+
+/* Título do Jogo (A cor correta é esse rgb(136,126,100)) */
+.menu-container h1 {
+	text-align: center;
+	color: rgb(136, 126, 100);
+	font-family: 'SpecialElite', monospace;
+	font-size: 8rem;
+	letter-spacing: 2px;
+	text-shadow:
+		0 0 5px rgba(255, 140, 0, 0.8),
+		0 0 15px rgba(255, 140, 0, 0.6),
+		0 0 25px rgba(255, 140, 0, 0.4);
+	transform: translateY(35px); /* Ajuste aqui para subir ou descer o título */
+	margin: 0;
+}
+
+/* Container das Armas */
+.menu {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 120px; /* Espaço entre as duas pistolas */
+	margin-top: 20px; /* Distância do título para as armas */
+}
+
+/* Botão Estilo Arma */
+.botao-arma {
+	position: relative;
+	width: 400px;
+	cursor: pointer;
+	transition:
+		transform 0.2s ease,
+		filter 0.2s ease;
+	background: transparent !important; /* Remove o fundo branco */
+	border: none !important;
+	margin-top: 100px; /* Remove a borda padrão */
+}
+
+.botao-arma img {
+	width: 100%;
+	display: block;
+	mix-blend-mode: screen; /* Efeito que faz a arma brilhar */
+}
+
+/* Texto em cima da arma (Jogar e Sobre) */
+.botao-arma span {
+	position: absolute;
+	top: 60%; /* Se quiser o texto mais para cima, diminua (ex: 50%). Se quiser mais para baixo, aumente (ex: 70%) */
+	left: 35%; /* Mantenha 35% para centralizar na horizontal */
+	transform: translate(-50%, -50%);
+	color: rgb(177, 101, 77);
+	font-size: 50px;
+	font-weight: bold;
+	pointer-events: none;
+}
+
+.botao-arma:hover {
+	filter: brightness(1.2);
+	transform: scale(1.05);
+}
+
+.botao-arma:active {
+	transform: scale(0.92) translateY(2px);
+	filter: brightness(0.6);
+}
+
+/* ========================================================== */
+/* TELA SOBRE                                                 */
+/* ========================================================== */
+
+/* O container principal (Fundo) */
+.sobre-container {
   height: 100vh;
-
+  width: 100vw;
+  box-sizing: border-box;
   position: relative;
-
-  /* Imagem de fundo do personagem */
-  background-image: url('/images/José.jpeg');
-  background-size: 100%;
-  background-position: center 20%; /* Ajuste manual para focar mais no rosto */
+  overflow: hidden;
+  font-family: 'SpecialElite', monospace;
+  
+  /* Imagem de fundo */
+  background-image: url('/images/fundo-sobre.jpeg');
+  background-size: cover;
+  background-position: center;
   background-repeat: no-repeat;
 }
 
-/* ===== OVERLAY ESCURO ===== */
-/* Camada escura para melhorar contraste entre fundo e conteúdo */
-.menu-container::before {
+/* Camada escura atrás do conteúdo */
+.sobre-container::before {
   content: "";
   position: absolute;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.6);
-  top: 0;
-  left: 0;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 0;
 }
 
-/* ===== GARANTE CONTEÚDO NA FRENTE ===== */
-/* Evita que o overlay cubra os elementos do menu */
-.menu-container > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* ===== TÍTULO PRINCIPAL ===== */
-/* Estilização do nome do jogo */
-h1 {
-  text-align: center;
-  color: rgb(136,126,100);
-  font-size: 8rem;
-  letter-spacing: 2px;
-  text-shadow:
-  0 0 5px rgba(255,140,0,0.8),
-  0 0 15px rgba(255,140,0,0.6),
-  0 0 25px rgba(255,140,0,0.4);
-
-  
-
-  transform: translateY(20px); /* Ajuste fino de posição */
-}
-
-/* ===== CONTAINER DOS BOTÕES ===== */
-/* Organiza os botões lado a lado com espaçamento */
-.menu {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 120px; /* Espaçamento grande para evitar poluição visual */
-}
-
-/* ===== BOTÃO ESTILO ARMA ===== */
-/* Define tamanho, interação e animação */
-.botao-arma {
-  position: relative;
-  width: 400px;
-  cursor: pointer;/* Indica que é clicável */
-  transition: transform 0.2s ease, filter 0.2s ease; /* Animação suave para hover e clique */
-}
-
-/* ===== IMAGEM DO BOTÃO ===== */
-/* Ajusta tamanho e mistura com o fundo (efeito visual) */
-.botao-arma img {
-  width: 100%;
-  display: block;
-  mix-blend-mode: screen;
-}
-
-
-
-
-/* ===== TEXTO SOBRE O BOTÃO ===== */
-/* Posiciona "Jogar" e "Sobre" em cima da imagem */
-.botao-arma span {
+/* Garante que todos os elementos fiquem na frente da camada escura */
+.sobre-container > * {
   position: absolute;
-  top: 60%;
-  left: 35%;
-  transform: translate(-50%, -50%);
-  
-  color: rgb(177,101,77);
-  font-size: 50px;
-  font-weight: bold;
-  pointer-events: none; /* Evita interferência no clique */
-}
-
-/* ===== EFEITO HOVER ===== */
-/* Leve aumento e brilho ao passar o mouse */
-.botao-arma:hover {
-  filter: brightness(1.2);
-  transform: scale(1.05);
-}
-
-/* ===== EFEITO DE CLIQUE ===== */
-/* Simula botão sendo pressionado */
-.botao-arma:active {
-  transform: scale(0.92) translateY(2px);
-  filter: brightness(0.6);
-}
-
-/* ===== FONTE DO MENU ===== */
-/* Aplica a fonte personalizada ao container */
-.menu-container {
-  font-family: 'SpecialElite', monospace;
-}
-
-/* ===== CONTAINER SOBRE ===== */
-.sobre-container {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  z-index: 1;
+  left: 50%;
+  transform: translateX(-50%); /* Centraliza tudo na horizontal */
   text-align: center;
-  padding: 20px;
-  gap: 20px;
-
-  color: white;
 }
 
-/* ===== LOGO DA EMPRESA ===== */
-.logo {
-  width: 200px;
+/* --- POSIÇÕES INDIVIDUAIS (Mude o "top" e "bottom" para ajustar) --- */
+
+/* 1. Logo */
+.sobre-container .logo {
+  top: 5%;
+  width: 150px;
 }
 
-/* ===== TEXTO EMPRESA ===== */
-.empresa {
-  font-size: 32px;
+/* 2. Texto da Empresa (JJGL Studios) */
+.sobre-container .empresa {
+  top: 0,5%;
+  font-size: 25px;
   color: rgb(180, 180, 180);
-  letter-spacing: 4px;
+  letter-spacing: 20px;
   text-transform: uppercase;
-  margin-top: 10px;
 }
 
-/* ===== NOME DO JOGO ===== */
+/* 3. Título do Jogo */
 .sobre-container h1 {
+  top: 15%;
   font-size: 5rem;
-  color: rgb(136,126,100);
-  text-shadow:
-  0 0 5px rgba(255,140,0,0.8),
-  0 0 15px rgba(255,140,0,0.6),
-  0 0 25px rgba(255,140,0,0.4);
-
-  margin-top: -40px;
-  margin-bottom: 20px;
+  white-space: nowrap; /* Evita quebra de linha */
+  color: rgb(136, 126, 100);
+  text-shadow: 
+    0 0 5px rgba(255, 140, 0, 0.8),
+    0 0 15px rgba(255, 140, 0, 0.6),
+    0 0 25px rgba(255, 140, 0, 0.4);
 }
 
-/* ===== SINOPSE ===== */
-.sinopse {
-  max-width: 600px;
+/* 4. Texto da Sinopse */
+.sobre-container .sinopse {
+  top: 35%;
+  width: 80%;
+  max-width: 800px;
   font-size: 18px;
   line-height: 1.8;
   text-align: justify;
   color: rgb(200, 200, 200);
   opacity: 0.9;
   transition: opacity 0.3s;
-
-  margin-top: 20px;
-  padding: 0 10px;
-  text-indent: 20px;
-
-  .sinopse:hover {
-    opacity: 1;
-  }
 }
 
-/* ===== CRIADORES ===== */
-.criadores {
-    text-align: center;
+.sobre-container .sinopse:hover {
+  opacity: 1;
 }
 
-.criadores h2 {
-    margin-top: 20px;
-    color: rgb(177,101,77);
+/* 5. Criadores (Nomes) */
+.sobre-container .criadores {
+  bottom: 20%;
+  width: 100%;
+  top: 75%;
 }
 
-.criadores p {
-    display: inline-block;
-    margin: 0 15px;
-    color: rgb(200, 200, 200);
-
-    font-weight: bold;
-    letter-spacing: 1px;
+.sobre-container .criadores h2 {
+  font-size: 1.5rem;
+  color: rgb(177, 101, 77);
+  margin-bottom: 10px;
 }
 
-/* ===== BOTÃO VOLTAR ===== */
-.botao-voltar {
-    display: inline-block;
-
-    margin-top: 10px;
-    padding: 12px 35px;
-    font-size: 16px;
-
-    color: rgb(177,101,77);
-    background: transparent;
-
-    border: 2px solid rgb(177,101,77);
-    border-radius: 8px;
-
-    text-decoration: none;
-    cursor: pointer;
-
-    transition: all 0.3s ease;
+.sobre-container .criadores p {
+  display: inline-block;
+  margin: 0 15px;
+  color: rgb(200, 200, 200);
+  font-weight: bold;
+  letter-spacing: 1px;
 }
 
-.botao-voltar:hover {
-    background: rgb(177,101,77);
-    color: black;
-
-    transform: scale(1.05);
-    box-shadow: 0 0 10px rgba(177,101,77,0.6);
+/* 6. Botão Voltar */
+.sobre-container .botao-voltar {
+  bottom: 8%;
+  background: transparent;
+  border: 2px solid rgb(177, 101, 77);
+  color: black;
+  background-color: rgb(177, 101, 77);
+  padding: 10px 20px;
+  font-family: 'SpecialElite', monospace;
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: 0.3s;
+  top: 87%;
 }
 
-/* ===== TELA SOBRE ===== */
-.sobre-container {
-    height: 100vh;
-    box-sizing: border-box;
-    padding: 20px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center; /* centraliza vertical */
-
-    text-align: center;
-    color: #f5e6c8;
-
-    font-family: 'SpecialElite', monospace;
-
-    background-image: url('/images/fundo-sobre.jpeg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-
-    position: relative;
-    overflow: hidden; /* mata scroll */
+.sobre-container .botao-voltar:hover {
+  background-color: black;
+  color: rgb(177, 101, 77);
+  transform: translateX(-50%) scale(1.05); /* Precisa manter o translateX no hover */
+  box-shadow: 0 0 10px rgba(177, 101, 77, 0.6);
+}
+/* =================== */
+/* TELA DE INTRODUÇÃO (LIVRO) */
+/* =================== */
+.tela-intro {
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-color: #1a1a1a;
 }
 
-/* ESCURECER FUNDO PRA NÃO FICAR UMA BAGUNÇA */
-.sobre-container::before {
-  content: "";
+.livro-container {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.imagem-livro {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+
+.texto-historia {
+	position: absolute;
+	top: 44%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 55%;
+	max-width: 550px;
+	color: #3e2723;
+	font-family: 'SpecialElite', serif;
+	font-size: 1.3rem;
+	text-align: justify;
+	line-height: 1.5;
+	margin: 0;
+	white-space: pre-wrap; /* Respeita as quebras de linha do texto */
+}
+
+.cursor {
+	display: inline-block;
+	width: 2px;
+	height: 1rem;
+	background-color: #3e2723;
+	margin-left: 2px;
+	vertical-align: text-bottom;
+	animation: piscar 0.8s infinite;
+}
+
+@keyframes piscar {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0;
+	}
+}
+
+.btn-prosseguir {
+	position: absolute;
+	bottom: 8%;
+	left: 50%;
+	transform: translateX(-50%);
+	background-color: #6b4c33;
+	color: white;
+	border: 2px solid #3e2723;
+	padding: 12px 30px;
+	font-family: 'SpecialElite', serif;
+	font-size: 1.2rem;
+	border-radius: 5px;
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		transform 0.2s;
+	opacity: 0;
+	pointer-events: none;
+	z-index: 20;
+}
+
+.btn-prosseguir.aparecer {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.btn-prosseguir:hover {
+	background-color: #4a3422;
+	transform: translateX(-50%) scale(1.05);
+}
+
+/* --- BOTÃO DE PULAR INTRODUÇÃO --- */
+.btn-pular {
   position: absolute;
-  inset: 0;
-
-  background: rgba(0, 0, 0, 0.75);
-
-  z-index: 0;
+  top: 30px;
+  right: 30px;
+  background-color: rgba(0, 0, 0, 0.6); /* Fundo escuro semi-transparente */
+  color: #f1e3c3; /* Cor do texto (bege claro) */
+  border: 2px solid #8b6b4d;
+  padding: 10px 20px;
+  font-family: 'SpecialElite', serif;
+  font-size: 1.2rem;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 30; /* Garante que fique acima de tudo */
 }
 
-/* GARANTE QUE O CONTEÚDO FIQUE POR CIMA */
-.sobre-container > * {
-  position: relative;
-  z-index: 1;
+.btn-pular:hover {
+  background-color: #8b6b4d;
+  color: white;
+  transform: scale(1.05);
 }

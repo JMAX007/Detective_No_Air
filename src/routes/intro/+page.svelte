@@ -1,148 +1,76 @@
-<script>
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
+<script lang="ts">
+	// IMPORTAÇÕES: Trazendo ferramentas do Svelte e do SvelteKit
+	import { onMount } from 'svelte'; // Roda um código automaticamente assim que a tela abre
+	import { goto } from '$app/navigation'; // Permite trocar de tela (mudar de rota)
 
-  const textoCompleto = `Hoje Você vai se aventurar com a historia de josé
+	// A HISTÓRIA: Todo o texto que será digitado na tela, guardado em uma variável
+	const textoCompleto: string = `Hoje você vai conhecer a história de José,
 
 José cresceu nas ruas de Olinda. Sem pai, com uma mãe batalhadora, ele aprendeu cedo que a verdade era a única moeda que valia a pena. De menino de rua a detetive particular, ele construiu uma reputação na cidade por desvendar o que ninguém ousava tocar.
 
 No último ano, ele conheceu Marina. Ela trouxe luz aos becos escuros que ele costumava percorrer. Mas o destino prega peças. Na noite passada, uma carta anônima apareceu debaixo de sua porta:
 
-"José. Você tem até o por do sol. para me encontrar ou Marina vai pagar por isso. Eu estou no último andar. prend-me se for capaz."
+"José. Você tem até o pôr do sol para me encontrar, ou Marina vai pagar por isso. Eu estou no último andar. Prenda-me se for capaz."
 
 Agora, José acorda no seu apartamento. A carta está na mesa. O relógio está correndo. Cada sala, cada puzzle, cada armadilha o levará até o andar mais alto. O que ele vai encontrar lá? A solução para o mistério... ou o fim de sua própria história?`;
 
-  let textoExibido = "";
-  let indice = 0;
-  let finalizado = false;
+	// VARIÁVEIS DE ESTADO: Controlam a animação da tela
+	let textoExibido: string = ''; // Começa vazio, é o texto que o jogador vê aos poucos
+	let indice: number = 0; // O "ponteiro" que sabe qual letra do textoCompleto deve ser mostrada agora
+	let finalizado: boolean = false; // Avisa se o texto já terminou de ser digitado (começa como falso)
 
-  onMount(() => {
-    const intervalo = setInterval(() => {
-      if (indice < textoCompleto.length) {
-        textoExibido += textoCompleto.charAt(indice);
-        indice++;
-      } else {
-        clearInterval(intervalo);
-        finalizado = true;
-      }
-    }, 10); 
+	// EFEITO DE MÁQUINA DE ESCREVER
+	onMount(() => {
+		// Cria um cronômetro que roda a cada 10 milissegundos
+		const intervalo = setInterval(() => {
+			// Se ainda houver letras para mostrar...
+			if (indice < textoCompleto.length) {
+				textoExibido += textoCompleto.charAt(indice); // Adiciona a próxima letra ao texto visível
+				indice++; // Avança o ponteiro para a próxima letra
+			} else {
+				// Se o texto acabou, para o cronômetro e avisa que finalizou
+				clearInterval(intervalo);
+				finalizado = true;
+			}
+		}, 10);
 
-    return () => clearInterval(intervalo);
-  });
+		// Função de limpeza: se o jogador sair da tela antes de terminar, o cronômetro é destruído (evita bugs)
+		return () => clearInterval(intervalo);
+	});
 
-  function irParaOJogo() {
-    goto('/jogar'); /* <<< CAMINHO CORRETO */
-  }
+	// FUNÇÃO DE NAVEGAÇÃO: Muda a tela para o quarto do José 
+	function irParaOJogo(): void {
+		goto('/jogar');
+	}
 </script>
 
-<style>
-  .tela-intro {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #1a1a1a; 
-  }
-
-  .livro-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .imagem-livro {
-    width: 100%;
-    height: 100%;
-    object-fit: contain; 
-    display: block;
-  }
-
-  .texto-historia {
-    position: absolute;
-    top: 44%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 55%;
-    max-width: 550px;
-    color: #3e2723;
-    font-family: 'SpecialElite', serif;
-    font-size: 1rem;
-    text-align: justify;
-    line-height: 1.5;
-    margin: 0;
-    white-space: pre-wrap;
-  }
-
-  .cursor {
-    display: inline-block;
-    width: 2px;
-    height: 1rem;
-    background-color: #3e2723;
-    margin-left: 2px;
-    vertical-align: text-bottom;
-    animation: piscar 0.8s infinite;
-  }
-  @keyframes piscar {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  .btn-prosseguir {
-    position: absolute;
-    bottom: 8%;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #6b4c33;
-    color: white;
-    border: 2px solid #3e2723;
-    padding: 12px 30px;
-    font-family: 'SpecialElite', serif;
-    font-size: 1.2rem;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
-    opacity: 0; 
-    pointer-events: none;
-    z-index: 20;
-  }
-
-  .btn-prosseguir.aparecer {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .btn-prosseguir:hover {
-    background-color: #4a3422;
-    transform: translateX(-50%) scale(1.05);
-  }
-
-  @media (max-width: 768px) {
-    .texto-historia {
-      width: 70%;
-      font-size: 0.85rem;
-      line-height: 1.4;
-    }
-  }
-</style>
-
+<!-- ESTRUTURA VISUAL DA TELA -->
 <div class="tela-intro">
-  <div class="livro-container">
-    <img src="/images/livro-aberto.png" alt="Livro de história" class="imagem-livro" />
-    
-    <p class="texto-historia">
-      {textoExibido}
-      {#if !finalizado}
-        <span class="cursor"></span>
-      {/if}
-    </p>
+	<div class="livro-container">
+		
+		<!-- A imagem do livro de fundo -->
+		<img src="/images/livro-aberto.png" alt="Livro" class="imagem-livro" />
 
-    <button class="btn-prosseguir {finalizado ? 'aparecer' : ''}" on:click={irParaOJogo}>
-      Prosseguir
-    </button>
-  </div>
+		<!-- BOTÃO DE PULAR: Fica visível desde o início. Se clicado, ignora o texto e vai para o jogo -->
+		<button class="btn-pular" on:click={irParaOJogo}>
+			Pular Introdução &raquo;
+		</button>
+
+		<!-- ÁREA ONDE O TEXTO É EXIBIDO -->
+		<p class="texto-historia">
+			{textoExibido} <!-- Mostra a variável que está sendo preenchida letra por letra -->
+			
+			<!-- Se o texto AINDA NÃO terminou (!finalizado), mostra o cursor piscando -->
+			{#if !finalizado}
+				<span class="cursor"></span>
+			{/if}
+		</p>
+
+		<!-- BOTÃO PROSSEGUIR: Só aparece depois que o texto termina de ser digitado.
+		     O trecho "{finalizado ? 'aparecer' : ''}" aplica a classe CSS 'aparecer' apenas quando finalizado = true -->
+		<button class="btn-prosseguir {finalizado ? 'aparecer' : ''}" on:click={irParaOJogo}>
+			Prosseguir
+		</button>
+		
+	</div>
 </div>

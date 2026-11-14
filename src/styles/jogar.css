@@ -1,170 +1,706 @@
 /* --- CONFIGURAÇÃO DA TELA E FUNDO --- */
-.tela, .cenario {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
+.tela,
+.cenario {
+	position: relative;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	margin: 0;
+	padding: 0;
 }
 
 .fundo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  z-index: 1;
-}
-
-/* --- BOTÃO DE VOLTAR PROVISÓRIO --- */
-.btn-voltar-provisorio {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 9999;
-  background-color: #ff4d4d;
-  color: white;
-  border: 2px solid white;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: bold;
-  border-radius: 8px;
-  cursor: pointer;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.5);
-  font-family: 'SpecialElite', serif;
-  transition: transform 0.1s, background 0.2s;
-}
-.btn-voltar-provisorio:hover {
-  transform: scale(1.05);
-  background-color: #cc0000;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	z-index: 1;
 }
 
 /* --- CONFIGURAÇÃO DOS HOTSPOTS --- */
 .hotspot {
-  position: absolute;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  z-index: 5;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+	position: absolute;
+	background: transparent;
+	border: none;
+	padding: 0;
+	appearance: none;
+	cursor: pointer;
+	z-index: 5;
+	transition:
+		transform 0.2s ease,
+		box-shadow 0.2s ease,
+		background 0.2s ease;
 }
 
-.hotspot:hover {
-  background: rgba(255, 240, 200, 0.15); 
-  border: 1px solid rgba(255, 240, 200, 0.5);
-  transform: scale(1.05); 
-  box-shadow: 0 0 15px 5px rgba(255, 240, 200, 0.2); 
+.hotspot:hover,
+.hotspot:focus-visible {
+	background: rgba(255, 240, 200, 0.15);
+	border: 1px solid rgba(255, 240, 200, 0.5);
+	transform: scale(1.05);
+	box-shadow: 0 0 15px 5px rgba(255, 240, 200, 0.2);
 }
 
 /* --- POSICIONAMENTO DOS BOTÕES --- */
-.hotspot.maçaneta { top: 120px; left: 950px; width: 100px; height: 500px; }
-.hotspot.despertador { top: 330px; left: 774px; width: 40px; height: 50px; }
-.hotspot.retrato-botao { top: 302px; left: 700px; width: 60px; height: 85px; }
-.hotspot.carta-botao { top: 630px; left: 1050px; width: 130px; height: 50px; }
-.hotspot.quadro-botao { top: 200px; left: 1100px; width: 400px; height: 370px; }
+.hotspot.maçaneta {
+	top: 120px;
+	left: 950px;
+	width: 100px;
+	height: 500px;
+}
+.hotspot.despertador {
+	top: 330px;
+	left: 774px;
+	width: 40px;
+	height: 50px;
+}
+.hotspot.retrato-botao {
+	top: 302px;
+	left: 700px;
+	width: 60px;
+	height: 85px;
+}
+.hotspot.carta-botao {
+	top: 630px;
+	left: 1050px;
+	width: 130px;
+	height: 50px;
+}
+.hotspot.quadro-botao {
+	top: 200px;
+	left: 1100px;
+	width: 400px;
+	height: 370px;
+}
 
 /* --- CONFIGURAÇÃO GERAL DO DIALOGO --- */
 .container-dialogo {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;          /* Cola no canto esquerdo */
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  z-index: 10;
-  width: 90%;
-  max-width: 900px;
-  pointer-events: none;
+	position: absolute;
+	bottom: 20px;
+	left: 20px;
+	display: flex;
+	align-items: flex-end;
+	gap: 5px;
+	z-index: 10;
+	width: 90%;
+	max-width: 900px;
+	pointer-events: none;
 }
 /* =========================================== */
 /* PARA AUMENTAR O PERSONAGEM, MEXA AQUI (1)   */
 /* =========================================== */
 .personagem-wrapper {
-  width: 220px;        /* Mude esse valor para aumentar/diminuir o José */
-  flex-shrink: 0;
-  margin-bottom: -10px;
+	width: 220px; /* Mude esse valor para aumentar/diminuir o José */
+	flex-shrink: 0;
+	margin-bottom: -10px;
 }
 
 .finn-img {
-  width: 100%;
-  height: auto;
-  display: block;
+	width: 100%;
+	height: auto;
+	display: block;
 }
 
 /* =========================================== */
 /* PARA AJUSTAR O TAMANHO DO BALÃO, MEXA AQUI (2) */
 /* =========================================== */
 .balao-css {
-  /* Cor de papiro antigo */
-  background-color: #f1e3c3; 
-  /* Borda que simula papiro */
-  border: 3px solid #8b6b4d; 
-  /* Borda arredondada para parecer papel */
-  border-radius: 15px 15px 15px 5px; 
-  color: #3e2723; /* Cor da tinta */
-  
-  /* O espaço onde o texto fica: cima, direita, baixo, esquerda */
-  padding: 30px 50px 30px 30px; 
+	/* Cor de papiro antigo */
+	background-color: #f1e3c3;
+	/* Borda que simula papiro */
+	border: 3px solid #8b6b4d;
+	/* Borda arredondada para parecer papel */
+	border-radius: 15px 15px 15px 5px;
+	color: #3e2723; /* Cor da tinta */
 
-  font-family: 'SpecialElite', serif;
-  font-size: 1.5rem;
-  position: relative;
-  flex-grow: 0; /* Impede o balão de esticar demais */
-  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-  line-height: 1.4;
-  pointer-events: auto;
-  min-height: 100px; /* Altura mínima caso a frase seja pequena */
-  max-width: 450px;  /* AQUI VOCÊ DEFINE A LARGURA MÁXIMA DO BALÃO */
-  width: auto;
+	/* O espaço onde o texto fica: cima, direita, baixo, esquerda */
+	padding: 30px 50px 30px 30px;
+
+	font-family: 'SpecialElite', serif;
+	font-size: 1.5rem;
+	position: relative;
+	flex-grow: 0; /* Impede o balão de esticar demais */
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+	line-height: 1.4;
+	pointer-events: auto;
+	min-height: 100px; /* Altura mínima caso a frase seja pequena */
+	max-width: 450px; /* AQUI VOCÊ DEFINE A LARGURA MÁXIMA DO BALÃO */
+	width: auto;
 }
 
 /* O biquinho do balão feito com CSS puro */
 .balao-css::before {
-  content: "";
-  position: absolute;
-  left: -20px;
-  bottom: 15px;
-  border-width: 10px 20px 10px 0;
-  border-style: solid;
-  border-color: transparent #f1e3c3 transparent transparent;
+	content: '';
+	position: absolute;
+	left: -20px;
+	bottom: 15px;
+	border-width: 10px 20px 10px 0;
+	border-style: solid;
+	border-color: transparent #f1e3c3 transparent transparent;
+}
+.balao-container {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	pointer-events: auto;
+	margin-left: 5px;
 }
 
 /* Biquinho da Borda do balão (para ficar mais bonito) */
 .balao-css::after {
-  content: "";
-  position: absolute;
-  left: -24px;
-  bottom: 13px;
-  border-width: 12px 20px 12px 0;
-  border-style: solid;
-  border-color: transparent #8b6b4d transparent transparent;
-  z-index: -1;
+	content: '';
+	position: absolute;
+	left: -24px;
+	bottom: 13px;
+	border-width: 12px 20px 12px 0;
+	border-style: solid;
+	border-color: transparent #8b6b4d transparent transparent;
+	z-index: -1;
 }
 
 .balao-css p {
-  margin: 0;
+	margin: 0;
 }
 
 /* --- BOTÃO X --- */
 .btn-fechar {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  background: #333;
-  color: #fff;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 16px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+	position: absolute;
+	top: -10px;
+	right: -10px;
+	background: #333;
+	color: #fff;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	width: 32px;
+	height: 32px;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 16px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
 }
 .btn-fechar:hover {
-  background: #000;
-  transform: scale(1.1);
+	background: #000;
+	transform: scale(1.1);
+}
+
+/* ========================================================== */
+/* POSICIONAMENTO DOS BOTÕES DO CORREDOR (sala-2)             */
+/* ========================================================== */
+.hotspot.porta-voltar {
+	top: 100px;
+	left: 200px;
+	width: 150px;
+	height: 700px;
+}
+
+.hotspot.escada {
+	top: 200px;
+	left: 780px;
+	width: 150px;
+	height: 300px;
+}
+
+/* ========================================================== */
+/* POSICIONAMENTO DOS BOTÕES DA SALA 3 (Topo 1)               */
+/* ========================================================== */
+.hotspot.porta-terraco {
+	top: 70px;
+	left: 710px;
+	width: 100px;
+	height: 200px;
+}
+
+.hotspot.porta-servico {
+	top: 310px;
+	left: 820px;
+	width: 130px;
+	height: 350px;
+}
+
+/* ========================================================== */
+/* POSICIONAMENTO E ESTILO DOS BOTÕES DA SALA DE SERVIÇO      */
+/* ========================================================== */
+
+.hotspot.voltar-sala4 {
+	top: 30px;
+	left: 600px;
+	width: 200px;
+	height: 600px;
+}
+.hotspot.cofre {
+	top: 360px;
+	left: 265px;
+	width: 130px;
+	height: 130px;
+}
+.hotspot.armario-pistola {
+	top: 80px;
+	left: 950px;
+	width: 300px;
+	height: 550px;
+}
+
+/* ========================================================== */
+/* CSS DA TELA DO COFRE (Movido do servico.css)               */
+/* ========================================================== */
+
+.tela-cofre {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-color: rgba(0, 0, 0, 0.85);
+	z-index: 20;
+}
+
+.cofre-ui {
+	background: #343840;
+	padding: 40px;
+	border-radius: 20px;
+	border: 6px solid #8a929c;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	max-width: 420px;
+	width: 90%;
+	box-shadow:
+		inset 0 0 40px rgba(0, 0, 0, 0.9),
+		0 0 50px rgba(0, 0, 0, 0.9);
+	font-family: 'SpecialElite', serif;
+	color: #f1e3c3;
+}
+
+.cofre-ui h3 {
+	margin-top: 0;
+	font-size: 1.8rem;
+	text-align: center;
+	letter-spacing: 2px;
+	color: #f0f4f8;
+	border-bottom: 3px solid #8a929c;
+	padding-bottom: 12px;
+	width: 100%;
+}
+
+.display-senha {
+	background: #1a1c21;
+	color: #a0e0a0;
+	font-family: 'SpecialElite', serif;
+	font-size: 2.8rem;
+	padding: 10px 20px;
+	width: 160px;
+	text-align: center;
+	margin-bottom: 25px;
+	border: 4px solid #4a5058;
+	box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+	letter-spacing: 8px;
+}
+
+.teclado-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
+	width: 100%;
+	margin-bottom: 25px;
+}
+
+.tecla {
+	background: #4e555e;
+	color: #f1e3c3;
+	font-family: 'SpecialElite', serif;
+	font-size: 1.8rem;
+	padding: 15px 0;
+	border-top: 2px solid #7b828b;
+	border-bottom: 5px solid #2c3036;
+	border-left: 2px solid #5b626b;
+	border-right: 2px solid #5b626b;
+	border-radius: 6px;
+	cursor: pointer;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.8);
+	transition: all 0.1s;
+}
+.tecla:active {
+	transform: scale(0.92);
+	border-bottom: 2px solid #2c3036;
+	border-top: 5px solid #2c3036;
+}
+
+.tecla-backspace {
+	background: #3a3f45;
+	border-top-color: #5a616a;
+	border-bottom-color: #1f2328;
+}
+
+.btn-cofre {
+	padding: 12px 20px;
+	border-top: 2px solid #6c737c;
+	border-bottom: 4px solid #23262a;
+	background: #3e444a;
+	color: #f1e3c3;
+	border-radius: 6px;
+	cursor: pointer;
+	font-family: 'SpecialElite', serif;
+	font-size: 1.2rem;
+	flex: 1;
+	transition: 0.2s;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+}
+.btn-cofre:hover {
+	background: #4a4f55;
+}
+
+.btn-cofre-confirmar {
+	border-top-color: #8a939e;
+	border-bottom-color: #28303a;
+	background: #4d5660;
+}
+
+.btn-cofre-fechar {
+	border-top-color: #6c737c;
+	border-bottom-color: #23262a;
+	background: #3e444a;
+}
+/* ========================================================== */
+/* CSS DO TERRAÇO (Balões, Botões, Mira e Finais)             */
+/* ========================================================== */
+
+/* Estrutura base do balão */
+.balao-css {
+	padding: 25px 40px 25px 30px;
+	font-family: 'SpecialElite', serif;
+	font-size: 1.3rem;
+	position: relative;
+	min-height: 80px;
+	max-width: 450px;
+	width: auto;
+	line-height: 1.4;
+	border-radius: 5px;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+	pointer-events: auto;
+}
+
+.balao-css::before {
+	content: '';
+	position: absolute;
+	left: -20px;
+	bottom: 15px;
+	border-width: 10px 20px 10px 0;
+	border-style: solid;
+}
+.balao-css::after {
+	content: '';
+	position: absolute;
+	left: -24px;
+	bottom: 13px;
+	border-width: 12px 20px 12px 0;
+	border-style: solid;
+	z-index: -1;
+}
+
+/* Cores dos balões */
+.balao-css.jose {
+	background-color: #f1e3c3;
+	border: 3px solid #8b6b4d;
+	color: #3e2723;
+}
+.balao-css.jose::before {
+	border-color: transparent #f1e3c3 transparent transparent;
+}
+.balao-css.jose::after {
+	border-color: transparent #8b6b4d transparent transparent;
+}
+
+.balao-css.vilao {
+	background-color: #111111;
+	border: 3px solid #b30000;
+	color: #e0e0e0;
+	box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+}
+.balao-css.vilao::before {
+	border-color: transparent #111111 transparent transparent;
+}
+.balao-css.vilao::after {
+	border-color: transparent #b30000 transparent transparent;
+}
+
+.balao-css.marina {
+	background-color: #fdf6e3;
+	border: 3px solid #ccb699;
+	color: #2c1b10;
+	box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+}
+.balao-css.marina::before {
+	border-color: transparent #fdf6e3 transparent transparent;
+}
+.balao-css.marina::after {
+	border-color: transparent #ccb699 transparent transparent;
+}
+
+/* Botão Prosseguir */
+.btn-avancar {
+	background-color: #6b4c33;
+	color: white;
+	border: 2px solid #3e2723;
+	padding: 8px 25px;
+	font-family: 'SpecialElite', serif;
+	font-size: 1.2rem;
+	border-radius: 5px;
+	cursor: pointer;
+	transition: 0.2s;
+	margin-top: 5px;
+}
+.btn-avancar:hover {
+	background-color: #4a3422;
+	transform: scale(1.05);
+}
+
+/* Mini-game e Mira */
+.tela-minigame {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 15;
+	pointer-events: none;
+}
+.mira {
+	position: absolute;
+	top: 22%;
+	width: 50px;
+	height: 50px;
+	transform: translateX(-50%);
+	pointer-events: none;
+	transition: left 0.05s linear;
+	z-index: 16;
+	background: linear-gradient(
+			to right,
+			transparent 45%,
+			rgba(255, 0, 0, 0.9) 45%,
+			rgba(255, 0, 0, 0.9) 55%,
+			transparent 55%
+		),
+		linear-gradient(
+			to bottom,
+			transparent 45%,
+			rgba(255, 0, 0, 0.9) 45%,
+			rgba(255, 0, 0, 0.9) 55%,
+			transparent 55%
+		),
+		radial-gradient(
+			circle,
+			transparent 40%,
+			rgba(255, 0, 0, 0.3) 40%,
+			rgba(255, 0, 0, 0.3) 41%,
+			transparent 42%
+		);
+	border: 1px solid rgba(255, 0, 0, 0.3);
+	border-radius: 50%;
+}
+
+@keyframes pulsar {
+	0% {
+		transform: scale(0.95);
+		box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+	}
+	50% {
+		transform: scale(1.05);
+		box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+	}
+	100% {
+		transform: scale(0.95);
+		box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+	}
+}
+
+/* Zona de acerto e finais */
+/* Área que conta como acerto na cabeça do vilão */
+.zona-cabeca-vilao {
+  position: absolute;
+  left: 47.5%;
+  top: 23.5%;
+  width: 5%;
+  height: 12%;
+  pointer-events: none;   /* não atrapalha os cliques */
+}
+
+/* ===== TELAS FINAIS (GAME OVER E VITÓRIA) ===== */
+
+/* Base comum: cobre a tela inteira, conteúdo centralizado e subido para a parte de cima */
+.final-container.final-gameover,
+.final-container.final-vitoria {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  transform: none;               /* anula o centralizador antigo do .final-container */
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;   /* começa do topo, em vez de centralizar na vertical */
+  padding-top: 14vh;             /* distância do topo: aumente para descer, diminua para subir */
+  gap: 28px;
+  text-align: center;
+  animation: aparecerFinal 0.8s ease-out;
+}
+
+/* Fundo do game over: vermelho sangue escuro */
+.final-container.final-gameover {
+  background: radial-gradient(circle at center, rgba(95, 0, 0, 0.88), rgba(0, 0, 0, 0.96));
+}
+
+/* Fundo da vitória: dourado escuro, como o brilho do pôr do sol */
+.final-container.final-vitoria {
+  background: radial-gradient(circle at center, rgba(85, 55, 0, 0.88), rgba(0, 0, 0, 0.96));
+}
+
+/* Títulos: grandes, na fonte do jogo, com brilho */
+.final-container.final-gameover h1,
+.final-container.final-vitoria h1 {
+  font-family: 'SpecialElite', serif;
+  font-size: clamp(4rem, 10vw, 8.5rem);  /* cresce com a tela, entre 4rem e 8.5rem */
+  letter-spacing: 12px;
+  margin: 0;
+}
+
+.final-container.final-gameover h1 {
+  color: #d4121a;
+  text-shadow: 0 0 25px rgba(255, 0, 0, 0.7), 0 0 60px rgba(150, 0, 0, 0.7);
+}
+
+.final-container.final-vitoria h1 {
+  color: #f2c14e;
+  text-shadow: 0 0 25px rgba(255, 190, 40, 0.7), 0 0 60px rgba(160, 100, 0, 0.7);
+}
+
+/* Mensagens: cor de papel antigo, igual ao balão do José */
+.final-container.final-gameover p,
+.final-container.final-vitoria p {
+  font-family: 'SpecialElite', serif;
+  font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+  color: #f1e3c3;
+  max-width: 900px;
+  margin: 0;
+}
+
+/* Botões: grandes, com brilho e animação ao passar o mouse */
+.btn-gameover,
+.btn-vitoria {
+  margin-top: 20px;
+  padding: 18px 60px;
+  font-family: 'SpecialElite', serif;
+  font-size: 1.6rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffffff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+/* Botão vermelho */
+.btn-gameover {
+  background: linear-gradient(to bottom, #e60000, #8b0000);
+  border: 2px solid #ff4d4d;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-gameover:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  filter: brightness(1.15);
+}
+
+/* Botão dourado */
+.btn-vitoria {
+  color: #2c1b00;
+  background: linear-gradient(to bottom, #ffd966, #b8860b);
+  border: 2px solid #ffe699;
+  box-shadow: 0 0 15px rgba(255, 190, 40, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.btn-vitoria:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 30px rgba(255, 190, 40, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  filter: brightness(1.1);
+}
+
+/* Ao clicar: o botão afunda levemente */
+.btn-gameover:active,
+.btn-vitoria:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Animação de entrada: a tela surge suavemente */
+@keyframes aparecerFinal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ===== BALÕES: MESMO TAMANHO PARA TODOS OS PERSONAGENS ===== */
+/* Cores, bordas e fontes continuam nas regras de cada personagem.
+   Aqui só definimos o tamanho, igual ao do balão do vilão. */
+/* Caixa do personagem: mesmo tamanho para José, Marina e vilão */
+.personagem-wrapper {
+  width: 300px;          /* largura da caixa (mude aqui para aumentar ou diminuir) */
+  height: 330px;         /* altura da caixa: igual para todos */
+  flex-shrink: 0;
+  margin-bottom: -10px;
+  overflow: hidden;      /* corta o que passar da caixa */
+}
+
+/* A imagem preenche a caixa inteira, sem distorcer */
+.finn-img {
+  width: 100%;
+  height: 100%;          /* antes era auto: era isso que deixava o José menor */
+  object-fit: cover;     /* preenche a caixa e corta as sobras das bordas */
+  object-position: center top; /* mantém o rosto visível; troque por "center" ou "center bottom" se cortar demais */
+  display: block;
+}
+
+/* ===== NARRADOR ===== */
+
+/* Balão do Narrador: fundo escuro, letra em itálico, sem foto de personagem.
+   O tamanho acompanha os balões dos personagens. */
+.balao-css.narrador {
+  box-sizing: border-box;
+  width: 43vw;
+  max-width: none;
+  min-height: 21vh;
+  font-size: 1.6rem;
+  padding: 30px 50px 30px 40px;
+  background-color: rgba(10, 10, 10, 0.88);
+  border: 3px solid #4a4a4a;
+  color: #c9c2b0;
+  font-style: italic;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+}
+
+/* Esconde o bico do balão, que aponta para um personagem (o Narrador não tem) */
+.balao-css.narrador::before,
+.balao-css.narrador::after {
+  display: none;
+}
+
+/* Centraliza o balão do Narrador na tela */
+.container-dialogo.container-narrador {
+  justify-content: center;
+}
+
+/* ===== COFRE: espaçamento dos botões Sair e Confirmar ===== */
+/* Antes isso estava em style="..." dentro do HTML, o que não é permitido */
+.acoes-cofre {
+  display: flex;
+  gap: 15px;
+  width: 100%;
 }

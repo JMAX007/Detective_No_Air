@@ -1,193 +1,121 @@
-<script>
+<script lang="ts">
+  // ===== IMPORTAÇÕES =====
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
+  // get: lê o valor atual do inventário uma única vez
+  import { get } from 'svelte/store';
+  // inventario: a mochila compartilhada (src/lib/stores.ts)
+  import { inventario } from '$lib/stores';
 
-  let texto = "";
-  let dialogoAberto = false;
+  // ===== TIPOS =====
+  type Falante = 'jose' | 'narrador';
 
-  onMount(() => {
-    iniciarSala();
+  interface Fala {
+    falante: Falante;
+    texto: string;
+  }
+
+  // ===== VARIÁVEIS DA PÁGINA =====
+  let texto: string = '';
+  let falante: Falante = 'narrador';
+  let dialogoAberto: boolean = false;
+  // filaDeFalas: falas que ainda vão aparecer, uma a cada clique no X
+  let filaDeFalas: Fala[] = [];
+
+  // ===== QUANDO A PÁGINA CARREGA =====
+  // Ao chegar, o Narrador descreve o andar e depois o José comenta
+  onMount((): void => {
+    iniciarFalas([
+      { falante: 'narrador', texto: 'Duas portas, lado a lado. Uma esconde o que José procura. A outra guarda o que ele precisa para sobreviver.' },
+      { falante: 'jose', texto: 'Cheguei no topo. Vejo duas portas... O vilão deve estar em uma delas.' }
+    ]);
   });
 
-  function iniciarSala() {
-    texto = "Cheguei vamos ver o que tem nessas salas.";
-    dialogoAberto = true;
+  // ===== SISTEMA DE FALAS =====
+  function iniciarFalas(falas: Fala[]): void {
+    filaDeFalas = [...falas];
+    proximaFala();
   }
 
-  function fecharDialogo() {
-    dialogoAberto = false;
-  }
+  function proximaFala(): void {
+    const fala: Fala | undefined = filaDeFalas.shift();
 
-  function interagir(objeto) {
-    
-    // Porta do Terraço (Trancada)
-    if (objeto === "porta-terraco") {
+    if (fala) {
+      falante = fala.falante;
+      texto = fala.texto;
       dialogoAberto = true;
-      texto = "Droga a porta do terraço está trancada, preciso encontrar a chave ou algo que sirva para abrir nem que eu arrombe essa porta";
+    } else {
+      dialogoAberto = false;
+    }
+  }
+
+  // Botão X: passa para a próxima fala (ou fecha, se não houver mais)
+  function fecharDialogo(): void {
+    proximaFala();
+  }
+
+  // ===== INTERAÇÃO COM OS OBJETOS DA SALA =====
+  function interagir(objeto: string): void {
+    // --- Porta do terraço: só abre com a chave E a pistola ---
+    if (objeto === 'porta-terraco') {
+      // Lê a mochila agora, para saber o que o jogador já pegou
+      const itens = get(inventario);
+
+      // Se tem os dois itens, vai direto para o terraço
+      if (itens.chave && itens.pistola) {
+        goto('/jogar/terraco');
+        return;
+      }
+
+      // Se faltar algum item, José diz que está trancada e o Narrador dá uma dica
+      // que muda conforme o que o jogador já tem
+      let dica: string;
+
+      if (itens.chave && !itens.pistola) {
+        dica = 'A chave já pesa no bolso. Mas ir desarmado ao encontro de um sequestrador seria loucura.';
+      } else if (itens.pistola && !itens.chave) {
+        dica = 'A arma está pronta, mas sem a chave a porta continua surda. Cofres costumam guardar segredos que valem uma porta.';
+      } else {
+        dica = 'Uma chave e uma arma. O que ele precisa talvez esteja na sala ao lado, onde a poeira esconde mais do que mostra.';
+      }
+
+      iniciarFalas([
+        { falante: 'jose', texto: 'A porta do terraço está trancada.' },
+        { falante: 'narrador', texto: dica }
+      ]);
       return;
     }
 
-    // Porta de Serviços (Aberta - Te leva para a próxima área)
-    if (objeto === "porta-servico") {
+    // --- Porta de serviço: leva para a sala de serviço ---
+    if (objeto === 'porta-servico') {
       goto('/jogar/servico');
       return;
     }
 
-    dialogoAberto = true;
-    texto = "Não há nada de interessante aqui.";
-  }
-
-  function voltarMenu() {
-    window.location.href = "/";
+    // --- Qualquer outro objeto: fala padrão ---
+    iniciarFalas([{ falante: 'jose', texto: 'Não há nada de interessante aqui.' }]);
   }
 </script>
 
-<style>
-  .tela, .cenario {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-  }
-
-  .fundo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    z-index: 1;
-  }
-
-  .btn-voltar-provisorio {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    z-index: 9999;
-    background-color: #ff4d4d;
-    color: white;
-    border: 2px solid white;
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: 'SpecialElite', serif;
-    transition: transform 0.1s;
-  }
-  .btn-voltar-provisorio:hover { transform: scale(1.05); background-color: #cc0000; }
-
-  .container-dialogo {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    display: flex;
-    align-items: flex-end;
-    gap: 5px;
-    z-index: 10;
-    width: 90%;
-    max-width: 900px;
-    pointer-events: none;
-  }
-
-  .personagem-wrapper { width: 220px; flex-shrink: 0; margin-bottom: -10px; }
-  .finn-img { width: 100%; height: auto; display: block; }
-
-  .balao-css {
-    background-color: #f1e3c3;
-    border: 3px solid #8b6b4d;
-    border-radius: 15px 15px 15px 5px;
-    color: #3e2723;
-    padding: 30px 50px 30px 30px;
-    font-family: 'SpecialElite', serif;
-    font-size: 1.5rem;
-    position: relative;
-    flex-grow: 0;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    line-height: 1.4;
-    pointer-events: auto;
-    min-height: 100px;
-    max-width: 450px;
-    width: auto;
-  }
-  .balao-css::before {
-    content: "";
-    position: absolute;
-    left: -20px;
-    bottom: 15px;
-    border-width: 10px 20px 10px 0;
-    border-style: solid;
-    border-color: transparent #f1e3c3 transparent transparent;
-  }
-  .balao-css::after {
-    content: "";
-    position: absolute;
-    left: -24px;
-    bottom: 13px;
-    border-width: 12px 20px 12px 0;
-    border-style: solid;
-    border-color: transparent #8b6b4d transparent transparent;
-    z-index: -1;
-  }
-
-  .btn-fechar {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    background: #333;
-    color: #fff;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 16px;
-  }
-  .btn-fechar:hover { background: #000; transform: scale(1.1); }
-
-  /* ========================================================== */
-  /* HOTSPOTS VISÍVEIS PARA AJUSTE (Fundo vermelho/Borda amarela)*/
-  /* ========================================================== */
-  .hotspot {
-  position: absolute;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  z-index: 5;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-.hotspot:hover {
-  background: rgba(255, 240, 200, 0.15); 
-  border: 1px solid rgba(255, 240, 200, 0.5);
-  transform: scale(1.05); 
-  box-shadow: 0 0 15px 5px rgba(255, 240, 200, 0.2); 
-}
-
-  /* Posições base (Ajuste esses valores top, left, width, height) */
-  .hotspot.porta-terraco    { top: 55px; left: 710px; width: 100px; height: 200px; }
-  .hotspot.porta-servico    { top: 340px; left: 820px; width: 130px; height: 300px; }
-</style>
-
+<!-- ===== TELA DO JOGO ===== -->
 <div class="tela">
   <div class="cenario">
-    
-    <!-- COLOQUE A IMAGEM DO TOPO DO PRÉDIO AQUI -->
-    <img src="/images/sala-3.jpeg" class="fundo" />
+    <!-- Imagem de fundo da sala -->
+    <img src="/images/sala-3.jpeg" class="fundo" alt="Andar superior" />
 
-    
-    <div class="hotspot porta-terraco" on:click={() => interagir('porta-terraco')}></div>
-    <div class="hotspot porta-servico" on:click={() => interagir('porta-servico')}></div>
+    <!-- Hotspots: botões invisíveis posicionados em cima das portas -->
+    <button type="button" class="hotspot porta-terraco" aria-label="Porta do terraço" on:click={() => interagir('porta-terraco')}></button>
+    <button type="button" class="hotspot porta-servico" aria-label="Porta de serviço" on:click={() => interagir('porta-servico')}></button>
 
+    <!-- Balão de fala: aparece quando dialogoAberto for true -->
     {#if dialogoAberto}
-      <div class="container-dialogo">
-        <div class="personagem-wrapper">
-          <img src="/images/Josédp.png" alt="José" class="finn-img" />
-        </div>
-        <div class="balao-css">
-          <p>{texto}</p>
+      <div class="container-dialogo {falante === 'narrador' ? 'container-narrador' : ''}">
+        <!-- A foto só aparece quando o José fala -->
+        {#if falante === 'jose'}
+          <div class="personagem-wrapper"><img src="/images/Josédp.png" alt="José" class="finn-img" /></div>
+        {/if}
+        <div class="balao-container">
+          <div class="balao-css {falante}"><p>{texto}</p></div>
           <button class="btn-fechar" on:click={fecharDialogo}>X</button>
         </div>
       </div>

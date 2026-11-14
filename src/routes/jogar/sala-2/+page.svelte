@@ -1,224 +1,91 @@
-<script>
+<script lang="ts">
+  // ===== IMPORTAÇÕES =====
+  // onMount: roda uma função assim que a página aparece na tela
   import { onMount } from 'svelte';
+  // goto: troca de página (de uma sala para outra)
   import { goto } from '$app/navigation';
 
-  let texto = "";
-  let dialogoAberto = false;
+  // ===== TIPOS =====
+  // Falante: quem pode falar nesta sala (o Narrador ou o José)
+  type Falante = 'jose' | 'narrador';
 
-  onMount(() => {
+  // ===== VARIÁVEIS DA PÁGINA =====
+  // texto: a frase que aparece dentro do balão
+  let texto: string = '';
+  // falante: define a cor do balão e se a foto do José aparece
+  let falante: Falante = 'narrador';
+  // dialogoAberto: true mostra o balão, false esconde
+  let dialogoAberto: boolean = false;
+  // narradorJaFalou: evita repetir a fala do Narrador depois que ele já falou
+  let narradorJaFalou: boolean = false;
+
+  // ===== QUANDO A PÁGINA CARREGA =====
+  // Assim que o corredor aparece, o Narrador começa a falar
+  onMount((): void => {
     iniciarCorredor();
   });
 
-  function iniciarCorredor() {
-    texto = "O corredor está escuro. Não há ninguém, mas ouço barulhos vindo das escadas.";
+  // Primeira fala: o Narrador dá uma dica sutil sobre o que vem pela frente
+  function iniciarCorredor(): void {
+    falante = 'narrador';
+    texto = 'O silêncio é ensurdecedor... Em algum lugar acima, o destino de José o aguarda. Mas nem toda porta se abre sem uma chave.';
     dialogoAberto = true;
   }
 
-  function fecharDialogo() {
+  // Botão X: se foi o Narrador que falou, José responde em seguida.
+  // Se já foi o José, o balão fecha de vez.
+  function fecharDialogo(): void {
+    if (falante === 'narrador' && !narradorJaFalou) {
+      narradorJaFalou = true;
+      falante = 'jose';
+      texto = 'O corredor está escuro. Não há ninguém, mas ouço barulhos vindo das escadas.';
+      return;
+    }
     dialogoAberto = false;
   }
 
-  function interagir(objeto) {
-    // 1. PORTAS DE VOLTA (Voltar para o quarto)
-    if (objeto === "porta-voltar") {
-      goto('/jogar'); 
-      return; 
+  // ===== INTERAÇÃO COM OS OBJETOS DA SALA =====
+  function interagir(objeto: string): void {
+    // Porta de trás: volta para o quarto
+    if (objeto === 'porta-voltar') {
+      goto('/jogar');
+      return;
     }
 
-    // 2. ESCADA (Irá para o próximo andar)
-    if (objeto === "escada") {
+    // Escada: sobe para a sala-3
+    if (objeto === 'escada') {
       goto('/jogar/sala-3');
       return;
     }
 
-    // 3. QUALQUER OUTRA INTERAÇÃO
+    // Qualquer outro objeto: fala padrão do José
+    falante = 'jose';
+    texto = 'Não há nada de interessante aqui.';
     dialogoAberto = true;
-    texto = "Não há nada de interessante aqui.";
-  }
-
-  function voltarMenu() {
-    window.location.href = "/";
   }
 </script>
 
-<style>
-  /* CSS local do Corredor */
-  .tela, .cenario {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-  }
-
-  .fundo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    z-index: 1;
-  }
-
-  .btn-voltar-provisorio {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    z-index: 9999;
-    background-color: #ff4d4d;
-    color: white;
-    border: 2px solid white;
-    padding: 10px 20px;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.5);
-    font-family: 'SpecialElite', serif;
-    transition: transform 0.1s, background 0.2s;
-  }
-  .btn-voltar-provisorio:hover {
-    transform: scale(1.05);
-    background-color: #cc0000;
-  }
-
-  .container-dialogo {
-    position: absolute;
-    bottom: 20px;
-    left: 20px; /* Deixei no canto esquerdo (a opção que você gostou) */
-    display: flex;
-    align-items: flex-end;
-    gap: 5px;
-    z-index: 10;
-    width: 90%;
-    max-width: 900px;
-    pointer-events: none;
-  }
-
-  .personagem-wrapper {
-    width: 220px;
-    flex-shrink: 0;
-    margin-bottom: -10px;
-  }
-
-  .finn-img {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  .balao-css {
-    background-color: #f1e3c3;
-    border: 3px solid #8b6b4d;
-    border-radius: 15px 15px 15px 5px;
-    color: #3e2723;
-    padding: 30px 50px 30px 30px;
-    font-family: 'SpecialElite', serif;
-    font-size: 1.5rem;
-    position: relative;
-    flex-grow: 0;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    line-height: 1.4;
-    pointer-events: auto;
-    min-height: 100px;
-    max-width: 450px;
-    width: auto;
-  }
-
-  .balao-css::before {
-    content: "";
-    position: absolute;
-    left: -20px;
-    bottom: 15px;
-    border-width: 10px 20px 10px 0;
-    border-style: solid;
-    border-color: transparent #f1e3c3 transparent transparent;
-  }
-
-  .balao-css::after {
-    content: "";
-    position: absolute;
-    left: -24px;
-    bottom: 13px;
-    border-width: 12px 20px 12px 0;
-    border-style: solid;
-    border-color: transparent #8b6b4d transparent transparent;
-    z-index: -1;
-  }
-
-  .balao-css p {
-    margin: 0;
-  }
-
-  .btn-fechar {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    background: #333;
-    color: #fff;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 16px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-  }
-  .btn-fechar:hover {
-    background: #000;
-    transform: scale(1.1);
-  }
-
-  /* ========================================================== */
-  /* HOTSPOTS DO CORREDOR (Deixe vermelho pra ajustar)          */
-  /* ========================================================== */
-  .hotspot {
-    position: absolute;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    z-index: 5;
-
-    transition: transform 0.2s ease, box-shadow 0.2s ease,background 0.2s ease;
-  }
-  .hotspot:hover {
-  /* Efeito quando o mouse passa por cima */
-  background: rgba(255, 240, 200, 0.15); 
-  border: 1px solid rgba(255, 240, 200, 0.5);
-  transform: scale(1.05); /* Aumenta 5% */
-  box-shadow: 0 0 15px 5px rgba(255, 240, 200, 0.2); /* Brilho dourado sutil */
-}
-
-  .hotspot.porta-voltar {
-    top: 120px; left: 185px; width: 150px; height: 700px; /* Coloque em cima da porta de volta */
-  }
-
-  .hotspot.escada { 
-    top: 250px; left: 800px; width: 121px; height: 240px; /* Coloque em cima da escada */
-  }
-</style>
-
+<!-- ===== TELA DO JOGO ===== -->
 <div class="tela">
   <div class="cenario">
-    
+    <!-- Imagem de fundo do corredor -->
+    <img src="/images/corredor.jpeg" class="fundo" alt="Corredor" />
 
-    <!-- ADICIONE SUA IMAGEM DO CORREDOR AQUI -->
-    <img src="/images/corredor.jpeg" class="fundo" />
+    <!-- Hotspots: botões invisíveis sobre a porta e a escada -->
+    <button type="button" class="hotspot porta-voltar" aria-label="Voltar" on:click={() => interagir('porta-voltar')}></button>
+    <button type="button" class="hotspot escada" aria-label="Subir" on:click={() => interagir('escada')}></button>
 
-    <div class="hotspot porta-voltar" on:click={() => interagir('porta-voltar')}></div>
-    <div class="hotspot escada" on:click={() => interagir('escada')}></div>
-
+    <!-- Balão de fala: aparece quando dialogoAberto for true.
+         Se quem fala é o Narrador, a classe container-narrador centraliza o balão -->
     {#if dialogoAberto}
-      <div class="container-dialogo">
-        <div class="personagem-wrapper">
-          <img src="/images/Josédp.png" alt="José" class="finn-img" />
-        </div>
-        <div class="balao-css">
-          <p>{texto}</p>
+      <div class="container-dialogo {falante === 'narrador' ? 'container-narrador' : ''}">
+        <!-- A foto só aparece quando o José fala; o Narrador não tem imagem -->
+        {#if falante === 'jose'}
+          <div class="personagem-wrapper"><img src="/images/Josédp.png" alt="José" class="finn-img" /></div>
+        {/if}
+        <div class="balao-container">
+          <!-- A classe do balão muda conforme o falante (jose ou narrador) -->
+          <div class="balao-css {falante}"><p>{texto}</p></div>
           <button class="btn-fechar" on:click={fecharDialogo}>X</button>
         </div>
       </div>

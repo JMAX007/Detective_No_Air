@@ -1,50 +1,77 @@
 <script lang="ts">
+  // ===== IMPORTAÇÕES =====
+  // onMount: roda uma função assim que a página aparece na tela
   import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
 
-  // --- CONTROLE DE CENA ---
-  let fase = 0;
-  let estiloBalao = 'jose';
-  let texto = "";
-  let dialogoAberto = false;
-  let avatarAtual = 'jose';
+  // ===== TIPOS =====
+  // Personagem: os únicos nomes que podem falar nesta cena
+  type Personagem = 'jose' | 'marina' | 'vilao';
 
-  // --- CONTROLE DO MINI-GAME ---
-  let miniGameAtivo = false;
-  let posicaoMira = 10;
-  let direcaoMira = 2;
-  let podeAtirar = true;
-  let intervaloMira: ReturnType<typeof setInterval> | undefined;
-  
-  let cabecaEsquerda = 40;
-  let cabecaDireita = 60;
-  let acertou = false;
-  let gameOver = false;
+  // Fala: o formato de cada linha do diálogo (quem fala + o que diz)
+  interface Fala {
+    falante: Personagem;
+    texto: string;
+  }
 
-  // --- SEQUÊNCIA DE DIÁLOGOS ---
-  const dialogoFinal = [
+  // ===== VARIÁVEIS DO DIÁLOGO =====
+  // fase: número da fala atual na lista dialogoFinal (começa em 0)
+  let fase: number = 0;
+  // estiloBalao: define a cor do balão (jose, marina ou vilao)
+  let estiloBalao: Personagem = 'jose';
+  // texto: a frase mostrada dentro do balão
+  let texto: string = '';
+  // dialogoAberto: true mostra o balão, false esconde
+  let dialogoAberto: boolean = false;
+  // avatarAtual: qual foto aparece ao lado do balão
+  let avatarAtual: Personagem = 'jose';
+
+  // ===== VARIÁVEIS DO COMBATE =====
+  // miniGameAtivo: true enquanto o jogador pode mirar e atirar
+  let miniGameAtivo: boolean = false;
+  // podeAtirar: impede dois tiros seguidos
+  let podeAtirar: boolean = true;
+  // acertou: true quando o tiro pega na cabeça (vitória)
+  let acertou: boolean = false;
+  // gameOver: true quando o tiro erra (derrota)
+  let gameOver: boolean = false;
+
+  // ===== ELEMENTOS DA TELA =====
+  // Guardam referências aos elementos HTML (ligadas com bind:this lá embaixo)
+  // cenarioEl: a área do jogo; zonaCabecaEl: a hitbox da cabeça do vilão
+  let cenarioEl: HTMLDivElement;
+  let zonaCabecaEl: HTMLDivElement;
+
+  // ===== POSIÇÃO DA MIRA =====
+  // miraX e miraY: posição da mira dentro do cenário (usada no style da mira)
+  let miraX: number = 0;
+  let miraY: number = 0;
+  // miraClientX e miraClientY: posição da mira na janela (usada para ver se acertou)
+  let miraClientX: number = 0;
+  let miraClientY: number = 0;
+  // miraTravada: true congela a mira enquanto o mouse está sobre o botão "Fogo!"
+  let miraTravada: boolean = false;
+
+  // ===== ROTEIRO DO DIÁLOGO =====
+  // Lista com todas as falas, na ordem em que aparecem
+  const dialogoFinal: Fala[] = [
     { falante: 'jose', texto: 'Parado aí, malfeitor.' },
     { falante: 'marina', texto: 'José, você finalmente chegou! Por favor, me ajude!' },
-    { falante: 'vilao', texto: 'Paradinhos... vocês dois aí.A Quanto tempo, José.' },
+    { falante: 'vilao', texto: 'Pardinhos... vocês dois aí. Quanto tempo, José.' },
     { falante: 'jose', texto: 'Estou sem tempo para conversa. Solte ela.' },
-    { falante: 'vilao', texto: 'Hahaha... e você vai fazer o quê ein detetive?' },
+    { falante: 'vilao', texto: 'Hahaha... e você vai fazer o quê?' },
     { falante: 'jose', texto: 'Eu só preciso de uma bala.' },
-    { falante: 'vilao', texto: 'Você não tem peito.' },
-    { falante: 'jose', texto: 'Quer apostar?' },
+    { falante: 'vilao', texto: 'Você não tem peito pra isso, detetive.' },
+    { falante: 'jose', texto: 'Quer apostar?' }
   ];
 
-  // Mapeamento das imagens
-  const imagensPersonagens = {
-    jose: 'Josédp.png',
-    marina: 'marina.png',
-    vilao: 'batista.png'
-  };
-
-  onMount(() => {
+  // ===== QUANDO A PÁGINA CARREGA =====
+  // Assim que o terraço aparece, começa a cena
+  onMount((): void => {
     iniciarCena();
   });
 
-  function iniciarCena() {
+  // Zera tudo e mostra a primeira fala
+  function iniciarCena(): void {
     fase = 0;
     dialogoAberto = true;
     miniGameAtivo = false;
@@ -53,12 +80,13 @@
     mostrarFala();
   }
 
-  function mostrarFala() {
+  // Mostra a fala da posição "fase". Se as falas acabaram, começa o combate
+  function mostrarFala(): void {
     if (fase < dialogoFinal.length) {
-      const falaAtual = dialogoFinal[fase];
+      const falaAtual: Fala = dialogoFinal[fase];
       texto = falaAtual.texto;
       estiloBalao = falaAtual.falante;
-      avatarAtual = falaAtual.falante; 
+      avatarAtual = falaAtual.falante;
       dialogoAberto = true;
     } else {
       dialogoAberto = false;
@@ -66,268 +94,125 @@
     }
   }
 
-  function avancarDialogo() {
+  // Botão "Prosseguir": passa para a próxima fala
+  function avancarDialogo(): void {
     if (!dialogoAberto) return;
     fase++;
     mostrarFala();
   }
 
-  // --- MINI-GAME ---
-  function iniciarMiniGame() {
-    miniGameAtivo = true;
-    podeAtirar = true;
-    posicaoMira = 10;
-    direcaoMira = 2;
+  // ===== COMBATE =====
+  // Liga o combate e coloca a mira no centro do cenário
+  function iniciarMiniGame(): void {
+    // getBoundingClientRect: pega a posição e o tamanho do cenário na janela
+    const area: DOMRect = cenarioEl.getBoundingClientRect();
 
-    intervaloMira = setInterval(() => {
-      posicaoMira += direcaoMira;
-      if (posicaoMira >= 90 || posicaoMira <= 10) {
-        direcaoMira *= -1;
-      }
-      posicaoMira = posicaoMira;
-    }, 30); // Velocidade da mira
+    miraX = area.width / 2;
+    miraY = area.height / 2;
+    miraClientX = area.left + miraX;
+    miraClientY = area.top + miraY;
+
+    podeAtirar = true;
+    miraTravada = false;
+    miniGameAtivo = true;
   }
 
-  function atirar() {
-    if (!miniGameAtivo || !podeAtirar) return;
+  // Chamada sempre que o mouse se mexe sobre o cenário: a mira segue o mouse
+  function moverMira(event: MouseEvent): void {
+    // Não mexe a mira fora do combate ou com o mouse em cima do botão "Fogo!"
+    if (!miniGameAtivo || miraTravada) return;
 
-    podeAtirar = false;
-    clearInterval(intervaloMira);
+    const area: DOMRect = cenarioEl.getBoundingClientRect();
+    // Posição na janela (para o teste de acerto)
+    miraClientX = event.clientX;
+    miraClientY = event.clientY;
+    // Posição dentro do cenário (para desenhar a mira)
+    miraX = event.clientX - area.left;
+    miraY = event.clientY - area.top;
+  }
 
-    if (posicaoMira >= cabecaEsquerda && posicaoMira <= cabecaDireita) {
-      acertou = true;
-      miniGameAtivo = false;
-      dialogoAberto = true;
-      estiloBalao = 'jose';
-      texto = "O tiro ecoa pelo terraço. O vilão cai. Marina está salva! Você venceu, detetive!";
-      avatarAtual = 'jose';
-    } else {
-      gameOver = true;
-      miniGameAtivo = false;
-      dialogoAberto = true;
-      estiloBalao = 'vilao';
-      texto = "Vilão: 'Errou, detetive! A sua hora chegou!' (Fim de jogo)";
-      avatarAtual = 'vilao';
+  // Clique do mouse no cenário: atira onde o mouse está
+  function cliqueNoCenario(event: MouseEvent): void {
+    if (!miniGameAtivo) return;
+    atirarEm(event.clientX, event.clientY);
+  }
+
+  // Atira onde a mira está agora (usada pelo botão "Fogo!" e pelo teclado)
+  function atirarNaMira(): void {
+    atirarEm(miraClientX, miraClientY);
+  }
+
+  // Teclado: Espaço ou Enter também atiram
+  function teclaPressionada(event: KeyboardEvent): void {
+    if (!miniGameAtivo) return;
+    if (event.code === 'Space' || event.code === 'Enter') {
+      event.preventDefault();
+      atirarNaMira();
     }
   }
 
-  function voltarMenu() {
-    window.location.href = "/";
+  // Faz o tiro: confere se o ponto (x, y) está dentro da hitbox da cabeça
+  function atirarEm(x: number, y: number): void {
+    if (!miniGameAtivo || !podeAtirar) return;
+    podeAtirar = false;
+
+    // Pega a posição e o tamanho da hitbox da cabeça na janela
+    const zona: DOMRect = zonaCabecaEl.getBoundingClientRect();
+    // true somente se o tiro caiu dentro do retângulo da cabeça
+    const acertouCabeca: boolean =
+      x >= zona.left && x <= zona.right && y >= zona.top && y <= zona.bottom;
+
+    // Encerra o combate e abre o balão com o resultado
+    miniGameAtivo = false;
+    dialogoAberto = true;
+
+    if (acertouCabeca) {
+      // Vitória
+      acertou = true;
+      estiloBalao = 'jose';
+      avatarAtual = 'jose';
+      texto = 'O tiro ecoa! O vilão cai. Marina está salva! Você venceu, detetive!';
+    } else {
+      // Game Over
+      gameOver = true;
+      estiloBalao = 'vilao';
+      avatarAtual = 'vilao';
+      texto = "'Errou, detetive! A sua hora chegou!' (Fim de jogo)";
+    }
+  }
+
+  // Volta ao menu recarregando a página (isso também esvazia o inventário)
+  function voltarMenu(): void {
+    window.location.href = '/';
   }
 </script>
 
-<style>
-  .tela, .cenario {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
-  }
+<!-- Escuta o teclado na janela inteira (para Espaço/Enter atirarem) -->
+<svelte:window on:keydown={teclaPressionada} />
 
-  /* --- FUNDO (você já ajustou, deixei cover) --- */
-  .fundo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover; 
-    display: block;
-    z-index: 1;
-  }
-
-  .btn-voltar-provisorio {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    z-index: 9999;
-    background-color: #ff4d4d;
-    color: white;
-    border: 2px solid white;
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: 'SpecialElite', serif;
-    transition: transform 0.1s;
-  }
-  .btn-voltar-provisorio:hover { transform: scale(1.05); background-color: #cc0000; }
-
-  /* --- BALÕES E PERSONAGENS --- */
-  .container-dialogo {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    display: flex;
-    align-items: flex-end;
-    gap: 0px; 
-    z-index: 10;
-    width: 90%;
-    max-width: 900px;
-    pointer-events: none;
-  }
-
-  /* Tamanho padrão para todos os personagens */
-  .personagem-wrapper { 
-    width: 160px;            
-    height: 180px;           
-    flex-shrink: 0; 
-    margin-bottom: -10px; 
-    display: flex; 
-    align-items: flex-end; 
-    justify-content: center;
-  }
-
-  .finn-img { 
-    width: 100%; 
-    height: 100%;            
-    object-fit: contain;     
-    display: block; 
-  }
-
-  .balao-container {
-    display: flex;
-    flex-direction: column; 
-    align-items: flex-start;
-    gap: 10px;
-    pointer-events: auto;
-    margin-left: 5px;
-  }
-
-  .balao-css {
-    padding: 25px 40px 25px 30px;
-    font-family: 'SpecialElite', serif;
-    font-size: 1.3rem;
-    position: relative;
-    min-height: 80px;
-    max-width: 450px;
-    width: auto;
-    line-height: 1.4;
-    border-radius: 5px;
-  }
-
-  .balao-css::before {
-    content: "";
-    position: absolute;
-    left: -20px;
-    bottom: 15px;
-    border-width: 10px 20px 10px 0;
-    border-style: solid;
-  }
-  .balao-css::after {
-    content: "";
-    position: absolute;
-    left: -24px;
-    bottom: 13px;
-    border-width: 12px 20px 12px 0;
-    border-style: solid;
-    z-index: -1;
-  }
-
-  /* José (Papiro) */
-  .balao-css.jose {
-    background-color: #f1e3c3;
-    border: 3px solid #8b6b4d;
-    color: #3e2723;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-  }
-  .balao-css.jose::before { border-color: transparent #f1e3c3 transparent transparent; }
-  .balao-css.jose::after { border-color: transparent #8b6b4d transparent transparent; }
-
-  /* Vilão (Preto/Vermelho) */
-  .balao-css.vilao {
-    background-color: #111111;
-    border: 3px solid #b30000;
-    color: #e0e0e0;
-    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
-  }
-  .balao-css.vilao::before { border-color: transparent #111111 transparent transparent; }
-  .balao-css.vilao::after { border-color: transparent #b30000 transparent transparent; }
-
-  /* Marina (Claro/Suave) */
-  .balao-css.marina {
-    background-color: #fdf6e3;
-    border: 3px solid #ccb699;
-    color: #2c1b10;
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
-  }
-  .balao-css.marina::before { border-color: transparent #fdf6e3 transparent transparent; }
-  .balao-css.marina::after { border-color: transparent #ccb699 transparent transparent; }
-
-  /* --- BOTÃO PROSSEGUIR --- */
-  .btn-avancar {
-    background-color: #6b4c33;
-    color: white;
-    border: 2px solid #3e2723;
-    padding: 8px 25px;
-    font-family: 'SpecialElite', serif;
-    font-size: 1.2rem;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .btn-avancar:hover { background-color: #4a3422; transform: scale(1.05); }
-
-  /* --- TELA DO MINI-GAME (MIRA SNIPER) --- */
-  .tela-minigame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
-  
-  .mira {
-    position: absolute; 
-    top: 22%; /* Ajuste a altura aqui */
-    width: 50px; 
-    height: 50px;
-    transform: translateX(-50%);
-    pointer-events: none;
-    transition: left 0.05s linear; 
-    z-index: 16;
-    /* Desenho do reticulado feito com CSS puro */
-    background: 
-      linear-gradient(to right, transparent 45%, rgba(255, 0, 0, 0.9) 45%, rgba(255, 0, 0, 0.9) 55%, transparent 55%),
-      linear-gradient(to bottom, transparent 45%, rgba(255, 0, 0, 0.9) 45%, rgba(255, 0, 0, 0.9) 55%, transparent 55%),
-      radial-gradient(circle, transparent 40%, rgba(255, 0, 0, 0.3) 40%, rgba(255, 0, 0, 0.3) 41%, transparent 42%);
-    border: 1px solid rgba(255, 0, 0, 0.3);
-    border-radius: 50%;
-  }
-
-  .btn-atirar {
-    position: absolute; bottom: 30px; right: 30px;
-    background: #cc0000; color: white; border: 4px solid white;
-    border-radius: 50%; width: 100px; height: 100px;
-    font-family: 'SpecialElite', serif; font-size: 1.8rem; font-weight: bold;
-    cursor: pointer; box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
-    pointer-events: auto; z-index: 17; animation: pulsar 1s infinite;
-  }
-  .btn-atirar:hover { transform: scale(1.1); background: #ff0000; }
-  @keyframes pulsar {
-    0% { transform: scale(0.95); box-shadow: 0 0 10px rgba(255,0,0,0.3); }
-    50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,0,0,0.6); }
-    100% { transform: scale(0.95); box-shadow: 0 0 10px rgba(255,0,0,0.3); }
-  }
-
-  /* ZONA DE ACERTO (Mude a borda para 'red' para ajustar, depois volte para 'transparent') */
-  .zona-cabeca-vilao {
-    position: absolute;
-    top: 195px; left: 710px; width: 110px; height: 120px;
-    z-index: 10;
-    border: 1px transparent solid; /* Mude para 'red' para ajustar a zona de acerto */
-  }
-</style>
-
+<!-- ===== TELA DO JOGO ===== -->
 <div class="tela">
-  <div class="cenario">
-    
-    <!-- FUNDO -->
-    <img src="/images/terraco.jpeg" class="fundo" alt="" aria-hidden="true" />
+  <!-- cenario: área do jogo.
+       - class "mirando" é adicionada durante o combate (esconde o cursor do mouse)
+       - bind:this guarda o elemento na variável cenarioEl
+       - on:mousemove move a mira; on:click atira -->
+  <div
+    class="cenario {miniGameAtivo ? 'mirando' : ''}"
+    role="presentation"
+    bind:this={cenarioEl}
+    on:mousemove={moverMira}
+    on:click={cliqueNoCenario}
+  >
+    <!-- Imagem de fundo do terraço -->
+    <img src="/images/terraco.jpeg" class="fundo" alt="Terraço" />
 
-    <!-- ZONA DE ACERTO -->
-    <div class="zona-cabeca-vilao"></div>
+    <!-- Hitbox da cabeça do vilão (tamanho e posição definidos no CSS) -->
+    <div class="zona-cabeca-vilao" bind:this={zonaCabecaEl}></div>
 
-    <!-- DIÁLOGO -->
-    {#if dialogoAberto}
+    <!-- Balão de fala: aparece quando dialogoAberto for true -->
+	{#if dialogoAberto && !gameOver && !acertou}
       <div class="container-dialogo">
-        
-        <!-- TROCA AUTOMÁTICA DO PERSONAGEM -->
+        <!-- Foto de quem está falando -->
         <div class="personagem-wrapper">
           {#if avatarAtual === 'jose'}
             <img src="/images/Josédp.png" alt="José" class="finn-img" />
@@ -337,41 +222,47 @@
             <img src="/images/batista.png" alt="Batista" class="finn-img" />
           {/if}
         </div>
-
         <div class="balao-container">
-          <div class="balao-css {estiloBalao}">
-            <p>{texto}</p>
-          </div>
-          <button class="btn-avancar" on:click={avancarDialogo}>Prosseguir</button>
+          <!-- Texto da fala, com a cor do personagem -->
+          <div class="balao-css {estiloBalao}"><p>{texto}</p></div>
+          <!-- "Prosseguir" some nas telas de vitória e game over.
+               stopPropagation impede que este clique vire um tiro -->
+          {#if !acertou && !gameOver}
+            <button class="btn-avancar" on:click|stopPropagation={avancarDialogo}>Prosseguir</button>
+          {/if}
         </div>
       </div>
     {/if}
 
-    <!-- MINI-GAME -->
+    <!-- Combate: mira e botão de tiro, só durante o minigame -->
     {#if miniGameAtivo}
       <div class="tela-minigame">
-        <div class="mira" style="left: {posicaoMira}%;"></div>
-        <button class="btn-atirar" on:click={atirar}>Fogo!</button>
+        <!-- A mira. O style só muda a posição, calculada no TypeScript -->
+        <div class="mira" style="left: {miraX}px; top: {miraY}px;"></div>
+        <!-- Botão "Fogo!": congela a mira enquanto o mouse está sobre ele -->
+      
       </div>
     {/if}
 
-    <!-- VITÓRIA -->
+    <!-- Tela de vitória -->
+        <!-- Tela de vitória: título dourado, mensagem e botão dourado para voltar ao menu -->
     {#if acertou}
-      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 20; background: rgba(0,0,0,0.7); padding: 40px; border-radius: 15px; color: white; font-family: 'SpecialElite', serif;">
-        <h1 style="color: gold; font-size: 3rem;">VITÓRIA!</h1>
-        <p style="font-size: 1.5rem; margin-bottom: 30px;">O vilão foi derrotado e Marina está salva!</p>
-        <button class="btn-voltar-provisorio" style="position: relative; top: auto; left: auto; background: gold; color: black; border-color: black;" on:click={voltarMenu}>Menu Principal</button>
+      <div class="final-container final-vitoria">
+        <h1>VITÓRIA!</h1>
+        <p>O tiro ecoa! O vilão cai e Marina está salva. Você venceu, detetive!</p>
+        <!-- btn-vitoria: estilo dourado definido no jogar.css.
+             stopPropagation evita que o clique vire um tiro -->
+        <button class="btn-vitoria" on:click|stopPropagation={voltarMenu}>Menu Principal</button>
       </div>
     {/if}
 
-    <!-- GAME OVER -->
+    <!-- Tela de game over: título vermelho, mensagem e botão vermelho para voltar ao menu -->
     {#if gameOver}
-      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 20; background: rgba(139, 0, 0, 0.8); padding: 40px; border-radius: 15px; color: white; font-family: 'SpecialElite', serif; border: 2px solid red;">
-        <h1 style="color: #ff0000; font-size: 3rem;">GAME OVER</h1>
-        <p style="font-size: 1.5rem; margin-bottom: 30px;">O vilão foi mais rápido...</p>
-        <button class="btn-voltar-provisorio" style="position: relative; top: auto; left: auto;" on:click={voltarMenu}>Menu Principal</button>
+      <div class="final-container final-gameover">
+        <h1>GAME OVER</h1>
+        <p>O vilão foi mais rápido...</p>
+        <button class="btn-gameover" on:click|stopPropagation={voltarMenu}>Menu Principal</button>
       </div>
     {/if}
-
   </div>
 </div>
