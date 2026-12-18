@@ -704,3 +704,29 @@
   gap: 15px;
   width: 100%;
 }
+
+/* ===== BOTÕES NO LUGAR EM QUALQUER TELA ===== */
+/* O cenário mantém a proporção 16:9 e os botões usam % em vez de px */
+.tela {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #000;
+}
+.cenario {
+  flex-shrink: 0;
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+}
+.hotspot.maçaneta { top: 13.89%; left: 61.85%; width: 6.51%; height: 57.87%; }
+.hotspot.despertador { top: 38.19%; left: 50.39%; width: 2.60%; height: 5.79%; }
+.hotspot.retrato-botao { top: 34.95%; left: 45.57%; width: 3.91%; height: 9.84%; }
+.hotspot.carta-botao { top: 72.92%; left: 68.36%; width: 8.46%; height: 5.79%; }
+.hotspot.quadro-botao { top: 23.15%; left: 71.61%; width: 26.04%; height: 42.82%; }
+.hotspot.porta-voltar { top: 11.57%; left: 13.02%; width: 9.77%; height: 81.02%; }
+.hotspot.escada { top: 23.15%; left: 50.78%; width: 9.77%; height: 34.72%; }
+.hotspot.porta-terraco { top: 8.10%; left: 46.22%; width: 6.51%; height: 23.15%; }
+.hotspot.porta-servico { top: 35.88%; left: 53.39%; width: 8.46%; height: 40.51%; }
+.hotspot.voltar-sala4 { top: 3.47%; left: 39.06%; width: 13.02%; height: 69.44%; }
+.hotspot.cofre { top: 41.67%; left: 17.25%; width: 8.46%; height: 15.05%; }
+.hotspot.armario-pistola { top: 9.26%; left: 61.85%; width: 19.53%; height: 63.66%; }

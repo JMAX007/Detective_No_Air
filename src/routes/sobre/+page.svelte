@@ -22,7 +22,6 @@
 
 	<div class="criadores">
 		<h2>Creators</h2>
-		<p>João Gabriel dos Santos Silva</p>
 		<p>João Matheus Ferreira das Neves</p>
 	</div>
 
